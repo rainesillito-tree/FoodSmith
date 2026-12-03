@@ -60,3 +60,7 @@ src/app/       # pages, server actions, uploads route
 src/components # UI pieces
 src/lib/       # db, auth, uploads, tags helpers
 ```
+
+## Preview (no database)
+
+`demo/index.html` is a single-file, database-free preview of the app. Open it in a browser (or serve the `demo/` folder, e.g. with GitHub Pages) to try sign up, posting with photos and tags, likes, comments, follows, tag pages and profiles. Everything is saved only in that browser's localStorage, and the "Reset demo data" button restores the sample growers. It is a prototype for looking and testing, not the production app.
