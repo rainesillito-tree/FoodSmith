@@ -1,0 +1,27 @@
+import Link from "next/link";
+import { getUser } from "@/lib/auth";
+import { db } from "@/lib/db";
+import { listPosts } from "@/lib/posts";
+import PostCard from "@/components/PostCard";
+
+export const dynamic = "force-dynamic";
+
+export default async function Explore() {
+  const user = await getUser();
+  const [posts, tags] = await Promise.all([
+    listPosts({}, user?.id),
+    db.tag.findMany({ orderBy: { posts: { _count: "desc" } }, take: 12, where: { posts: { some: {} } } }),
+  ]);
+  return (
+    <>
+      <h1 className="text-xl font-bold">Explore</h1>
+      <div className="flex flex-wrap gap-2">
+        {tags.map((t) => (
+          <Link key={t.id} href={`/tag/${t.name}`} className="text-sm bg-forest-100 text-forest-700 rounded-full px-3 py-1">#{t.name}</Link>
+        ))}
+      </div>
+      {posts.length === 0 && <p className="text-forest-600">No posts yet. Be the first!</p>}
+      {posts.map((p) => <PostCard key={p.id} post={p} signedIn={!!user} />)}
+    </>
+  );
+}

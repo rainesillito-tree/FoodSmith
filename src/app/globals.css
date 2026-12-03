@@ -1,0 +1,20 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: #f8f7f4; /* cream-100 */
+  --foreground: #1b4332; /* forest-700 */
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+/* Clean focus styles */
+*:focus-visible {
+  outline: 2px solid #40916c;
+  outline-offset: 2px;
+}

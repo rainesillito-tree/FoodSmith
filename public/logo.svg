@@ -1,0 +1,9 @@
+<svg width="64" height="64" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Simple geometric F with subtle stem detail -->
+  <rect x="14" y="12" width="10" height="40" rx="2" fill="#1B4332"/>
+  <rect x="14" y="12" width="32" height="10" rx="2" fill="#1B4332"/>
+  <rect x="14" y="30" width="24" height="9" rx="2" fill="#1B4332"/>
+  <!-- Subtle vertical stem/leaf accent in terracotta -->
+  <path d="M40 18 C42 22, 43 28, 42 34 C41 30, 40 26, 39 22 Z" fill="#C26A4A"/>
+  <path d="M39 22 L44 16" stroke="#C26A4A" stroke-width="2.5" stroke-linecap="round"/>
+</svg>
