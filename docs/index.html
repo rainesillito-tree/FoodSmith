@@ -2,62 +2,105 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Foodsmith</title>
 <meta name="description" content="Grow. Preserve. Share.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Crect x='14' y='12' width='10' height='40' rx='2' fill='%231B4332'/%3E%3Crect x='14' y='12' width='32' height='10' rx='2' fill='%231B4332'/%3E%3Crect x='14' y='30' width='24' height='9' rx='2' fill='%231B4332'/%3E%3Cpath d='M40 18 C42 22, 43 28, 42 34 C41 30, 40 26, 39 22 Z' fill='%23C26A4A'/%3E%3Cpath d='M39 22 L44 16' stroke='%23C26A4A' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%231B4332'/%3E%3Ctext x='32' y='47' font-family='Georgia,serif' font-size='42' font-weight='700' fill='white' text-anchor='middle'%3EF%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>
-tailwind.config = { theme: { extend: { colors: {
-  forest: { 50: "#eef6f1", 100: "#d5e9dc", 500: "#40916c", 600: "#2d6a4f", 700: "#1b4332" },
-  terracotta: { 500: "#c26a4a", 600: "#a85638" },
-  cream: { 50: "#fdfcfa", 100: "#f8f7f4", 200: "#ece9e1" }
-} } } };
+tailwind.config = { theme: { extend: {
+  fontFamily: { serif: ['"Source Serif 4"', 'Georgia', 'serif'], sans: ['Inter', 'system-ui', 'sans-serif'] },
+  colors: {
+    forest: { 50: "#eef6f1", 100: "#dfeadf", 200: "#c9dccb", 500: "#40916c", 600: "#2d6a4f", 700: "#1b4332" },
+    terracotta: { 500: "#c26a4a", 600: "#a85638" },
+    cream: { 50: "#fdfbf6", 100: "#f9f6ee", 200: "#e8e3d4" }
+  } } } };
 </script>
 <style>
-:root { --background: #f8f7f4; --foreground: #1b4332; }
-body { color: var(--foreground); background: var(--background); font-family: var(--font-inter), system-ui, sans-serif; }
+:root { --foreground: #1b4332; }
+body { color: var(--foreground); background: #f9f6ee; font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 *:focus-visible { outline: 2px solid #40916c; outline-offset: 2px; }
 button { cursor: pointer; font: inherit; }
+.ico { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.clamp2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.field { width: 100%; border: 1px solid #cfdacd; background: #fdfbf6; border-radius: .75rem; padding: .7rem .9rem; }
+.field::placeholder { color: #8a948a; }
+.fieldwrap { display: flex; align-items: center; gap: .6rem; border: 1px solid #cfdacd; background: #fdfbf6; border-radius: .75rem; padding: 0 .9rem; color: #2d6a4f; }
+.fieldwrap input { flex: 1; min-width: 0; border: 0; background: transparent; padding: .8rem 0; color: #1b4332; outline: none; }
+.fieldwrap:focus-within { outline: 2px solid #40916c; outline-offset: 2px; }
+.bigbtn { background: #1b4332; color: #fff; border-radius: .75rem; font-weight: 600; padding: .85rem 1rem; width: 100%; }
+.bigbtn:hover { background: #2d6a4f; }
+.ghostbtn { border: 1.5px solid #1b4332; color: #1b4332; border-radius: .75rem; font-weight: 600; padding: .8rem 1rem; width: 100%; background: transparent; }
+.ghostbtn:hover { background: #eef6f1; }
 </style>
 </head>
 <body class="min-h-screen">
 <header class="sticky top-0 z-10 bg-cream-100/90 backdrop-blur border-b border-cream-200"><div id="bar" class="max-w-2xl mx-auto px-4 h-14 flex items-center justify-between"></div></header>
-<main id="app" class="max-w-2xl mx-auto px-4 py-6 pb-24 sm:pb-8 space-y-4"></main>
-<nav id="bottom" class="sm:hidden fixed bottom-0 inset-x-0 z-10 bg-white border-t border-cream-200 grid grid-cols-4"></nav>
+<main id="app" class="max-w-2xl mx-auto px-4 py-6 pb-28 sm:pb-10"></main>
+<nav id="bottom" class="sm:hidden fixed bottom-0 inset-x-0 z-10 bg-cream-50 border-t border-cream-200 grid grid-cols-4" style="padding-bottom:env(safe-area-inset-bottom)"></nav>
 <div id="toastHost"></div>
 
 <script>
 "use strict";
-var inputCls = "w-full rounded-lg border border-cream-200 bg-white px-3 py-2";
-var btnCls = "bg-forest-700 text-white px-4 py-2 rounded-lg font-medium hover:bg-forest-600";
-var btnAltCls = "border border-forest-700 text-forest-700 px-4 py-1.5 rounded-lg text-sm font-medium hover:bg-forest-50";
+/* ---------- icons ---------- */
+var I = function (d, x) { return '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"' + (x || "") + ">" + d + "</svg>"; };
+var IC = {
+  leaf: I('<path d="M5 19c0-8 5-13 14-14 0 9-5 14-13 14"/><path d="M5 19c3-5 6-8 10-10"/>'),
+  sprout: I('<path d="M12 21v-9"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/>'),
+  search: I('<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>'),
+  plus: I('<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'),
+  person: I('<circle cx="12" cy="8" r="4"/><path d="M4.5 20c.8-4 3.8-6 7.5-6s6.7 2 7.5 6"/>'),
+  user: I('<circle cx="12" cy="8.5" r="3.6"/><path d="M5 19.5c.8-3.6 3.5-5.4 7-5.4s6.2 1.8 7 5.4"/>'),
+  lock: I('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+  eye: I('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.8"/>'),
+  tag: I('<path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.4"/>'),
+  cal: I('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
+  pin: I('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>'),
+  back: I('<path d="M19 12H5M11 6l-6 6 6 6"/>'),
+  pencil: I('<path d="M4 20l1-4L16.5 4.5a2 2 0 0 1 3 3L8 19z"/><path d="M14 7l3 3"/>'),
+  chev: I('<path d="M9 6l6 6-6 6"/>'),
+  heart: I('<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 7.5 2.4C19.5 15.4 12 20 12 20z"/>'),
+  chat: I('<path d="M4 5h16v11H9l-5 4z"/>'),
+  camleaf: '<svg viewBox="0 0 64 64" class="ico" style="width:3.4rem;height:3.4rem;stroke-width:1.8" aria-hidden="true"><rect x="6" y="18" width="40" height="30" rx="5"/><path d="M16 18l3-6h14l3 6"/><circle cx="26" cy="33" r="8"/><circle cx="40" cy="25" r="1.2"/><path d="M40 56c0-9 6-15 16-16 0 10-6 16-15 16-.4 0-.7 0-1-.1z"/><path d="M40 56c3-6 7-10 12-13"/></svg>',
+  jar: '<svg viewBox="0 0 64 64" class="ico" style="width:3.6rem;height:3.6rem;stroke-width:1.7" aria-hidden="true"><rect x="18" y="8" width="28" height="9" rx="2"/><path d="M20 17c-4 3-6 6-6 12v22a6 6 0 0 0 6 6h24a6 6 0 0 0 6-6V29c0-6-2-9-6-12"/><path d="M32 50V38m0 0c0-5 3-8 8-8 0 5-3 8-8 8zm0 4c0-4-3-6-7-6 0 4 3 6 7 6z"/></svg>',
+  hands: '<svg viewBox="0 0 64 64" class="ico" style="width:3.6rem;height:3.6rem;stroke-width:1.7" aria-hidden="true"><path d="M32 30s-9-5.5-9-12a5.5 5.5 0 0 1 9-4.2A5.5 5.5 0 0 1 41 18c0 6.5-9 12-9 12z"/><path d="M10 34c0 10 6 18 14 22l8-1M54 34c0 10-6 18-14 22"/><path d="M10 34c-1-4 3-6 5-3l5 9M54 34c1-4-3-6-5-3l-5 9"/></svg>',
+  growicon: '<svg viewBox="0 0 64 64" class="ico" style="width:3.6rem;height:3.6rem;stroke-width:1.7" aria-hidden="true"><path d="M32 50V30"/><path d="M32 32c0-8 6-13 15-13 0 9-6 14-15 13z"/><path d="M32 38c0-7-5-11-13-11 0 8 5 12 13 11z"/><path d="M18 50c4-3 9-3 14 0 5-3 10-3 14 0"/></svg>'
+};
+var LOGO_SQ = '<span class="inline-flex items-center justify-center bg-forest-700 text-white font-serif font-bold rounded-md" style="width:30px;height:30px;font-size:21px;line-height:1">F</span>';
 
 /* ---------- storage: this browser only, no database ---------- */
-var KEY = "foodsmith-preview-v2", memory = null;
+var KEY = "foodsmith-preview-v3", memory = null;
 function loadDB() { try { var r = localStorage.getItem(KEY); if (r) return JSON.parse(r); } catch (e) {} return memory; }
-function saveDB() {
-  memory = db;
-  try { localStorage.setItem(KEY, JSON.stringify(db)); }
-  catch (e) { toast("Browser storage is full or off, so this lasts until you close the tab."); }
-}
+function saveDB() { memory = db; try { localStorage.setItem(KEY, JSON.stringify(db)); } catch (e) { toast("Browser storage is full or off, so this lasts until you close the tab."); } }
 var uid = function () { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4); };
 var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); };
 
+/* little illustrated "photos" for the sample posts */
+function art(inner, bg) { return "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360"><rect width="600" height="360" fill="' + bg + '"/>' + inner + "</svg>"); }
+var ART = {
+  tomato: art('<rect y="270" width="600" height="90" fill="#8a5a3c"/><circle cx="230" cy="190" r="74" fill="#c8402f"/><circle cx="215" cy="170" r="20" fill="#e0675a" opacity=".6"/><path d="M230 118l-16 14 14-2 2 16 8-14 16 10-8-16 14-4-16-4z" fill="#2d6a4f"/><circle cx="365" cy="215" r="58" fill="#d9593f"/><path d="M365 168l-12 11 11-2 2 12 6-11 12 8-6-12 11-3-12-3z" fill="#2d6a4f"/><circle cx="455" cy="238" r="38" fill="#e08a3c"/><path d="M80 270Q70 150 130 60" stroke="#40916c" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M110 120q-40-10-50 20 35 10 50-20zM120 90q38-14 52 14-34 12-52-14z" fill="#52b788"/>', "#f3e6cf"),
+  garlic: art('<rect y="290" width="600" height="70" fill="#9b7448"/><g fill="#f4efe4" stroke="#c9bda3" stroke-width="3"><path d="M300 90C250 110 235 180 262 225c23 24 53 24 76 0 27-45 12-115-38-135z"/><path d="M215 150c-45 20-55 75-28 110 23 20 53 16 68-10 10-45-8-85-40-100z"/><path d="M385 150c45 20 55 75 28 110-23 20-53 16-68-10-10-45 8-85 40-100z"/></g><g stroke="#c9bda3" stroke-width="3" fill="none"><path d="M300 105v125M215 165v100M385 165v100"/></g>', "#e9dfc9"),
+  jars: art('<rect y="285" width="600" height="75" fill="#a47148"/><rect x="90" y="120" width="120" height="165" rx="16" fill="#fff" opacity=".6" stroke="#1B4332" stroke-width="4"/><rect x="100" y="150" width="100" height="125" rx="10" fill="#c8402f"/><rect x="88" y="100" width="124" height="28" rx="8" fill="#C26A4A"/><rect x="250" y="90" width="130" height="195" rx="16" fill="#fff" opacity=".6" stroke="#1B4332" stroke-width="4"/><rect x="260" y="130" width="110" height="145" rx="10" fill="#9fb86a"/><rect x="248" y="68" width="134" height="28" rx="8" fill="#1B4332"/><circle cx="295" cy="195" r="14" fill="#e8a24a"/><circle cx="335" cy="225" r="14" fill="#e8a24a"/><rect x="420" y="140" width="100" height="145" rx="14" fill="#fff" opacity=".6" stroke="#1B4332" stroke-width="4"/><rect x="430" y="168" width="80" height="107" rx="8" fill="#e3a53a"/><rect x="418" y="120" width="104" height="26" rx="8" fill="#C26A4A"/>', "#e5efe3"),
+  seedlings: art('<rect y="250" width="600" height="110" fill="#6b4a33"/><rect x="70" y="238" width="120" height="40" rx="6" fill="#c98b5e"/><rect x="240" y="238" width="120" height="40" rx="6" fill="#c98b5e"/><rect x="410" y="238" width="120" height="40" rx="6" fill="#c98b5e"/><g stroke="#40916c" stroke-width="7" stroke-linecap="round" fill="none"><path d="M130 240V170M300 240V130M470 240V180"/></g><g fill="#74c69d"><ellipse cx="102" cy="165" rx="30" ry="14" transform="rotate(-25 102 165)"/><ellipse cx="160" cy="165" rx="30" ry="14" transform="rotate(25 160 165)"/><ellipse cx="268" cy="125" rx="34" ry="15" transform="rotate(-25 268 125)"/><ellipse cx="332" cy="125" rx="34" ry="15" transform="rotate(25 332 125)"/><ellipse cx="444" cy="175" rx="28" ry="13" transform="rotate(-25 444 175)"/><ellipse cx="496" cy="175" rx="28" ry="13" transform="rotate(25 496 175)"/></g>', "#fbf3d9")
+};
 function seed() {
-  var now = Date.now(), H = 3600000;
+  var now = Date.now(), H = 3600000, D = 24 * H;
   return {
     users: [
-      { id: "u_demo", username: "demo", pw: "password123", displayName: "Demo Grower", bio: "Tomatoes, ferments and too many jars.", avatar: null },
-      { id: "u_mara", username: "mara", pw: "samplepass1", displayName: "Mara Finch", bio: "Market gardener and seed saver.", avatar: null },
-      { id: "u_tobias", username: "tobias", pw: "samplepass1", displayName: "Tobias Reyes", bio: "Fermenting everything.", avatar: null }
+      { id: "u_demo", username: "demo", pw: "password123", displayName: "Demo Grower", bio: "Growing, cooking, fermenting. Sharing the quiet secret of making food from scratch.", location: "Pacific Northwest", growing: "tomatoes, garlic, fermentation", avatar: null },
+      { id: "u_mara", username: "mara", pw: "samplepass1", displayName: "Mara Finch", bio: "Market gardener and seed saver.", location: "", growing: "", avatar: null },
+      { id: "u_tobias", username: "tobias", pw: "samplepass1", displayName: "Tobias Reyes", bio: "Fermenting everything.", location: "", growing: "", avatar: null }
     ],
     posts: [
-      { id: "p1", authorId: "u_demo", body: "First ripe Brandywine of the year! Saving seeds from this one. #tomatoes #seedsaving", image: null, tags: ["tomatoes", "seedsaving"], createdAt: now - 3 * H },
-      { id: "p2", authorId: "u_mara", body: "Started the spring peppers on the heat mat today and the kitchen already smells like growing things. #seedstarting #peppers", image: null, tags: ["seedstarting", "peppers"], createdAt: now - 6 * H },
-      { id: "p3", authorId: "u_tobias", body: "Three jars of sauerkraut bubbling on the counter, day five and nicely sour. #fermentation #sauerkraut", image: null, tags: ["fermentation", "sauerkraut"], createdAt: now - 20 * H }
+      { id: "p1", authorId: "u_demo", body: "First tomatoes of the season. Sun Gold and Cherokee Purple starts are coming in! #tomatoes #seedsaving", image: ART.tomato, tags: ["tomatoes", "seedsaving"], createdAt: now - 2 * D },
+      { id: "p2", authorId: "u_demo", body: "Garlic harvest. Pulled these beauties today. The smell is everything. #garlic #storage", image: ART.garlic, tags: ["garlic", "storage"], createdAt: now - 7 * D },
+      { id: "p3", authorId: "u_demo", body: "Small batch fermentation. Napa cabbage kimchi in progress. Slow food, big flavor. #fermentation #kimchi", image: ART.jars, tags: ["fermentation", "kimchi"], createdAt: now - 14 * D },
+      { id: "p4", authorId: "u_mara", body: "Seedlings on the heat mat. Started the spring peppers today and the kitchen already smells like growing things. #seedstarting #peppers", image: ART.seedlings, tags: ["seedstarting", "peppers"], createdAt: now - 5 * H },
+      { id: "p5", authorId: "u_tobias", body: "Three jars of sauerkraut. Bubbling on the counter, day five and nicely sour. #fermentation #sauerkraut", image: ART.jars, tags: ["fermentation", "sauerkraut"], createdAt: now - 20 * H }
     ],
-    comments: [], likes: [], follows: [], session: null
+    comments: [], likes: [], follows: [{ a: "u_demo", b: "u_mara" }, { a: "u_demo", b: "u_tobias" }], session: null
   };
 }
 var db = loadDB() || seed(); memory = db;
@@ -67,20 +110,35 @@ var $ = function (id) { return document.getElementById(id); };
 var me = function () { return db.users.find(function (u) { return u.id === db.session; }) || null; };
 var userById = function (id) { return db.users.find(function (u) { return u.id === id; }); };
 var userByName = function (n) { return db.users.find(function (u) { return u.username === n; }); };
+function ago(ts) {
+  var m = Math.round((Date.now() - ts) / 60000);
+  if (m < 1) return "just now"; if (m < 60) return m + " min ago";
+  var h = Math.round(m / 60); if (h < 24) return h + (h === 1 ? " hour ago" : " hours ago");
+  var d = Math.round(h / 24); if (d < 7) return d + (d === 1 ? " day ago" : " days ago");
+  var w = Math.round(d / 7); if (d < 60) return w + (w === 1 ? " week ago" : " weeks ago");
+  return Math.round(d / 30) + " months ago";
+}
 function extractTags(body, extra) {
   var found = [], add = function (t) { t = t.toLowerCase(); if (/^[a-z0-9_]{1,30}$/.test(t) && found.indexOf(t) < 0) found.push(t); };
   (body + " " + (extra || "")).replace(/#([a-z0-9_]{1,30})/gi, function (_, t) { add(t); });
   String(extra || "").split(/[\s,]+/).forEach(function (t) { add(t.replace(/^#/, "")); });
   return found.slice(0, 8);
 }
+/* turn a post body into a headline plus a short description */
+function parts(body) {
+  var t = body.replace(/(\s*#[a-z0-9_]+)+\s*$/i, "").trim(), nl = t.indexOf("\n"), title, rest;
+  if (nl > 0 && nl <= 80) { title = t.slice(0, nl); rest = t.slice(nl + 1); }
+  else { var m = t.match(/^(.{1,80}?[.!?])(\s+|$)([\s\S]*)$/); if (m) { title = m[1]; rest = m[3]; } else if (t.length <= 80) { title = t; rest = ""; } else { title = t.slice(0, 60).trim() + "…"; rest = t.slice(60); } }
+  return { title: title.replace(/\.$/, "").trim(), rest: rest.trim() };
+}
 function toast(msg) {
-  $("toastHost").innerHTML = '<div role="status" class="fixed left-1/2 -translate-x-1/2 bottom-20 sm:bottom-6 z-20 bg-forest-700 text-white text-sm rounded-full px-4 py-2 shadow-lg">' + esc(msg) + "</div>";
+  $("toastHost").innerHTML = '<div role="status" class="fixed left-1/2 -translate-x-1/2 bottom-24 sm:bottom-6 z-20 bg-forest-700 text-white text-sm rounded-full px-4 py-2 shadow-lg">' + esc(msg) + "</div>";
   clearTimeout(toast.t); toast.t = setTimeout(function () { $("toastHost").innerHTML = ""; }, 2600);
 }
 function avatar(u, size) {
   var st = "width:" + size + "px;height:" + size + "px";
-  if (u.avatar) return '<img src="' + esc(u.avatar) + '" alt="" style="' + st + '" class="rounded-full object-cover bg-cream-200 shrink-0">';
-  return '<span style="' + st + ";font-size:" + (size / 2.4) + 'px" class="rounded-full bg-forest-100 text-forest-700 font-semibold flex items-center justify-center shrink-0">' + esc(u.displayName.slice(0, 1).toUpperCase()) + "</span>";
+  if (u.avatar) return '<img src="' + esc(u.avatar) + '" alt="" style="' + st + '" class="rounded-full object-cover bg-forest-100 shrink-0">';
+  return '<span style="' + st + ";font-size:" + (size / 2.3) + 'px" class="rounded-full bg-forest-100 text-forest-700 font-serif font-semibold flex items-center justify-center shrink-0">' + esc(u.displayName.slice(0, 1).toUpperCase()) + "</span>";
 }
 function resizeImage(file, max) {
   return new Promise(function (resolve, reject) {
@@ -102,124 +160,167 @@ function resizeImage(file, max) {
   });
 }
 
-/* ---------- routing (in page; only plain #names go in the address bar) ---------- */
-var view = { name: "home", arg: null, error: "" };
+/* ---------- routing: in page; only plain #names go in the address bar ---------- */
+var view = { name: "home", arg: null, error: "", edit: false };
 var TOP = { home: 1, explore: 1, new: 1, login: 1, signup: 1 };
-function go(name, arg, error) {
-  view = { name: name, arg: arg || null, error: error || "" };
+function go(name, arg, error, edit) {
+  view = { name: name, arg: arg || null, error: error || "", edit: !!edit };
   if (TOP[name]) { try { history.replaceState(null, "", "#" + name); } catch (e) {} }
   render(); window.scrollTo(0, 0);
 }
-window.addEventListener("hashchange", function () { var h = location.hash.slice(1); if (TOP[h] && h !== view.name) { view = { name: h, arg: null, error: "" }; render(); } });
+window.addEventListener("hashchange", function () { var h = location.hash.slice(1); if (TOP[h] && h !== view.name) { view = { name: h, arg: null, error: "", edit: false }; render(); } });
 
-/* ---------- components (same markup and classes as the Next.js app) ---------- */
-var LOGO = '<svg width="28" height="28" viewBox="0 0 64 64" fill="none" aria-hidden="true"><rect x="14" y="12" width="10" height="40" rx="2" fill="#1B4332"/><rect x="14" y="12" width="32" height="10" rx="2" fill="#1B4332"/><rect x="14" y="30" width="24" height="9" rx="2" fill="#1B4332"/><path d="M40 18 C42 22, 43 28, 42 34 C41 30, 40 26, 39 22 Z" fill="#C26A4A"/><path d="M39 22 L44 16" stroke="#C26A4A" stroke-width="2.5" stroke-linecap="round"/></svg>';
+/* ---------- chrome ---------- */
 function chrome() {
   var u = me();
-  $("bar").innerHTML = '<a href="#home" data-go="home" class="flex items-center gap-2 font-bold text-lg">' + LOGO + " Foodsmith</a>" +
-    '<nav class="hidden sm:flex items-center gap-5 text-sm"><a href="#home" data-go="home" class="hover:underline">Home</a><a href="#explore" data-go="explore" class="hover:underline">Explore</a>' +
-    (u ? '<a href="#new" data-go="new" class="bg-forest-700 text-white px-3 py-1.5 rounded-lg">New post</a><a href="#" data-go="profile" data-arg="' + esc(u.username) + '" class="hover:underline">Profile</a><button data-act="logout" class="hover:underline">Log out</button>'
-       : '<a href="#login" data-go="login" class="hover:underline">Log in</a><a href="#signup" data-go="signup" class="bg-forest-700 text-white px-3 py-1.5 rounded-lg">Sign up</a>') + "</nav>";
+  $("bar").innerHTML = '<a href="#home" data-go="home" class="flex items-center gap-2.5 font-serif font-semibold text-xl">' + LOGO_SQ + "Foodsmith</a>" +
+    '<nav class="hidden sm:flex items-center gap-6 text-sm"><a href="#home" data-go="home" class="hover:underline">Home</a><a href="#explore" data-go="explore" class="hover:underline">Explore</a>' +
+    (u ? '<a href="#new" data-go="new" class="bg-forest-700 text-white px-4 py-1.5 rounded-lg font-medium">New post</a><a href="#" data-go="profile" data-arg="' + esc(u.username) + '" class="hover:underline">Profile</a><button data-act="logout" class="hover:underline">Log out</button>'
+       : '<a href="#login" data-go="login" class="hover:underline">Log in</a><a href="#signup" data-go="signup" class="bg-forest-700 text-white px-4 py-1.5 rounded-lg font-medium">Join Foodsmith</a>') + "</nav>";
+  var onMe = view.name === "profile" && u && view.arg === u.username;
   var items = [
-    ["home", null, "Home", "🏡"], ["explore", null, "Explore", "🔎"],
-    [u ? "new" : "signup", null, "Post", "➕"], [u ? "profile" : "login", u ? u.username : null, u ? "Profile" : "Log in", "🌱"]
+    ["home", null, "Home", IC.leaf, view.name === "home"], ["explore", null, "Explore", IC.sprout, view.name === "explore" || view.name === "tag"],
+    [u ? "new" : "signup", null, "Post", IC.plus, view.name === "new" || view.name === "signup"], [u ? "profile" : "login", u ? u.username : null, u ? "Profile" : "Log in", IC.person, onMe || view.name === "login"]
   ];
   $("bottom").innerHTML = items.map(function (i) {
-    return '<a href="#" data-go="' + i[0] + '"' + (i[1] ? ' data-arg="' + esc(i[1]) + '"' : "") + ' class="flex flex-col items-center py-2 text-xs text-forest-700"><span class="text-lg leading-none">' + i[3] + "</span>" + i[2] + "</a>";
+    return '<a href="#" data-go="' + i[0] + '"' + (i[1] ? ' data-arg="' + esc(i[1]) + '"' : "") + ' class="flex flex-col items-center gap-0.5 pt-2.5 pb-2 text-xs ' + (i[4] ? "text-terracotta-600 font-semibold" : "text-forest-700") + '">' + i[3] + i[2] + "</a>";
   }).join("");
 }
-function errMsg() { return view.error ? '<p role="alert" class="text-sm text-terracotta-600 bg-white border border-terracotta-500/30 rounded-lg px-3 py-2">' + esc(view.error) + "</p>" : ""; }
+var errMsg = function () { return view.error ? '<p role="alert" class="text-sm text-terracotta-600 bg-white border border-terracotta-500/30 rounded-lg px-3 py-2">' + esc(view.error) + "</p>" : ""; };
+var divider = '<div class="flex items-center justify-center gap-3 text-forest-500">' + '<span class="h-px w-16 bg-forest-200"></span>' + IC.sprout.replace("ico", "ico\" style=\"width:1.4rem;height:1.4rem") + '<span class="h-px w-16 bg-forest-200"></span></div>';
+
+/* ---------- post cards ---------- */
 function postCard(p, signedIn) {
   var a = userById(p.authorId); if (!a) return "";
   var u = me(), n = db.likes.filter(function (l) { return l.postId === p.id; }).length;
   var liked = !!u && db.likes.some(function (l) { return l.postId === p.id && l.userId === u.id; });
-  var cc = db.comments.filter(function (c) { return c.postId === p.id; }).length;
-  var date = new Date(p.createdAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-  return '<article class="bg-white rounded-xl border border-cream-200 p-4 shadow-sm"><div class="flex items-center gap-3">' + avatar(a, 40) +
-    '<div class="min-w-0"><a href="#" data-go="profile" data-arg="' + esc(a.username) + '" class="font-semibold hover:underline">' + esc(a.displayName) + '</a><div class="text-xs text-forest-600">@' + esc(a.username) + " · " + date + "</div></div></div>" +
-    '<a href="#" data-go="post" data-arg="' + p.id + '" class="block mt-3 whitespace-pre-wrap break-words">' + esc(p.body) + "</a>" +
-    (p.image ? '<img src="' + esc(p.image) + '" alt="" class="mt-3 rounded-lg w-full max-h-96 object-cover">' : "") +
-    (p.tags.length ? '<div class="mt-3 flex flex-wrap gap-2">' + p.tags.map(function (t) { return '<a href="#" data-go="tag" data-arg="' + esc(t) + '" class="text-sm text-terracotta-600 hover:underline">#' + esc(t) + "</a>"; }).join("") + "</div>" : "") +
+  var cc = db.comments.filter(function (c) { return c.postId === p.id; }).length, pt = parts(p.body);
+  return '<article class="bg-cream-50 rounded-2xl border border-cream-200 p-4 shadow-sm"><div class="flex items-center gap-3">' + avatar(a, 40) +
+    '<div class="min-w-0"><a href="#" data-go="profile" data-arg="' + esc(a.username) + '" class="font-semibold hover:underline">' + esc(a.displayName) + '</a><div class="text-xs text-forest-600">@' + esc(a.username) + " · " + ago(p.createdAt) + "</div></div></div>" +
+    '<a href="#" data-go="post" data-arg="' + p.id + '" class="block mt-3"><h3 class="font-serif font-semibold text-xl leading-snug break-words">' + esc(pt.title) + "</h3>" +
+    (pt.rest ? '<p class="mt-1 text-[15px] text-forest-600 whitespace-pre-wrap break-words">' + esc(pt.rest) + "</p>" : "") + "</a>" +
+    (p.image ? '<img src="' + esc(p.image) + '" alt="" class="mt-3 rounded-xl w-full max-h-96 object-cover">' : "") +
+    (p.tags.length ? '<div class="mt-3 flex flex-wrap gap-2">' + p.tags.map(function (t) { return '<a href="#" data-go="tag" data-arg="' + esc(t) + '" class="text-sm bg-forest-100 text-forest-700 rounded-full px-3 py-0.5 hover:bg-forest-200">#' + esc(t) + "</a>"; }).join("") + "</div>" : "") +
     '<div class="mt-3 flex items-center gap-5 text-sm">' +
-    (signedIn ? '<button data-act="like" data-arg="' + p.id + '" class="' + (liked ? "text-terracotta-600 font-semibold" : "text-forest-600") + '" aria-pressed="' + liked + '">' + (liked ? "♥" : "♡") + " " + n + "</button>" : '<span class="text-forest-600">♡ ' + n + "</span>") +
-    '<a href="#" data-go="post" data-arg="' + p.id + '" class="text-forest-600 hover:underline">💬 ' + cc + "</a></div></article>";
+    (signedIn ? '<button data-act="like" data-arg="' + p.id + '" class="flex items-center gap-1.5 ' + (liked ? "text-terracotta-600 font-semibold" : "text-forest-600") + '" aria-pressed="' + liked + '">' + (liked ? "♥" : "♡") + " " + n + "</button>" : '<span class="text-forest-600">♡ ' + n + "</span>") +
+    '<a href="#" data-go="post" data-arg="' + p.id + '" class="flex items-center gap-1.5 text-forest-600 hover:underline">' + IC.chat.replace('class="ico"', 'class="ico" style="width:1.05rem;height:1.05rem"') + " " + cc + "</a></div></article>";
 }
-var cards = function (posts) { var s = !!me(); return posts.sort(function (a, b) { return b.createdAt - a.createdAt; }).slice(0, 50).map(function (p) { return postCard(p, s); }).join(""); };
+var cards = function (posts) { var s = !!me(); return '<div class="space-y-4">' + posts.sort(function (a, b) { return b.createdAt - a.createdAt; }).slice(0, 50).map(function (p) { return postCard(p, s); }).join("") + "</div>"; };
+function postRow(p, mine) {
+  var pt = parts(p.body);
+  return '<div class="relative flex gap-3 bg-cream-50 border border-cream-200 rounded-2xl p-2.5">' +
+    '<a href="#" data-go="post" data-arg="' + p.id + '" class="shrink-0">' + (p.image ? '<img src="' + esc(p.image) + '" alt="" class="w-28 h-28 rounded-xl object-cover">' : '<span class="w-28 h-28 rounded-xl bg-forest-100 text-forest-500 flex items-center justify-center">' + IC.sprout.replace("ico", 'ico" style="width:2.4rem;height:2.4rem') + "</span>") + "</a>" +
+    '<div class="min-w-0 flex-1 py-0.5 flex flex-col"><a href="#" data-go="post" data-arg="' + p.id + '"><h3 class="font-serif font-semibold text-lg leading-snug pr-7 break-words">' + esc(pt.title) + "</h3>" +
+    (pt.rest ? '<p class="clamp2 mt-0.5 text-sm text-forest-600 break-words">' + esc(pt.rest) + "</p>" : "") + "</a>" +
+    '<span class="mt-auto inline-flex items-center gap-1.5 self-start bg-forest-100 text-forest-700 text-sm rounded-lg px-2.5 py-1">' + IC.cal.replace("ico", 'ico" style="width:1rem;height:1rem') + ago(p.createdAt) + "</span></div>" +
+    (mine ? '<button data-act="delpost" data-arg="' + p.id + '" class="absolute top-2 right-3 text-forest-600 text-xl leading-none tracking-widest px-1" aria-label="Delete post" title="Delete post">···</button>' : "") + "</div>";
+}
 
 /* ---------- pages ---------- */
 function vHome() {
   var u = me();
-  if (!u) return '<section class="text-center py-12 space-y-4"><h1 class="text-3xl font-bold">Grow. Preserve. Share.</h1><p>A practical social network for people who grow food and preserve it.</p>' +
-    '<div class="flex justify-center gap-3"><a href="#signup" data-go="signup" class="bg-forest-700 text-white px-4 py-2 rounded-lg">Sign up</a><a href="#explore" data-go="explore" class="border border-forest-700 px-4 py-2 rounded-lg">Explore</a></div></section>';
+  if (!u) return '<section class="max-w-md mx-auto text-center pt-4 pb-6 space-y-6"><div class="flex items-center justify-center gap-3 font-serif font-semibold text-3xl">' +
+    '<span class="inline-flex items-center justify-center bg-forest-700 text-white font-serif font-bold rounded-lg" style="width:52px;height:52px;font-size:38px;line-height:1">F</span>Foodsmith</div>' +
+    '<h1 class="font-serif font-semibold text-5xl leading-[1.05] pt-4">Grow. Preserve. Share.</h1>' +
+    '<p class="text-lg text-forest-600 leading-relaxed">A home for gardeners and food lovers.<br>Share tips, recipes, and harvests.<br>Build a kinder, greener community.</p>' +
+    '<div class="space-y-3 px-4"><button data-go="signup" class="bigbtn text-lg">Join Foodsmith</button><button data-go="explore" class="ghostbtn text-lg">Explore posts</button></div>' +
+    '<div class="grid grid-cols-3 gap-3 pt-2 text-center">' + [["1", IC.growicon, "Grow", "Cultivate your garden and share what you learn."], ["2", IC.jar, "Preserve", "Preserve your harvests and discover new recipes."], ["3", IC.hands, "Share", "Connect with a community that cares about good food."]].map(function (c) {
+      return '<div class="relative bg-cream-50 border border-cream-200 rounded-2xl px-2 pt-8 pb-4 text-forest-700"><span class="absolute top-2.5 left-2.5 w-6 h-6 rounded-md bg-forest-700 text-white text-sm font-semibold flex items-center justify-center">' + c[0] + '</span><div class="flex justify-center">' + c[1] + '</div><h3 class="font-serif font-semibold text-xl mt-2">' + c[2] + '</h3><p class="text-[13px] leading-snug text-forest-600 mt-1">' + c[3] + "</p></div>"; }).join("") + "</div>" +
+    '<div class="pt-4">' + divider + '</div><p class="text-sm"><button data-go="login" class="underline text-forest-600">Already a member? Log in</button></p></section>';
   var ids = [u.id].concat(db.follows.filter(function (f) { return f.a === u.id; }).map(function (f) { return f.b; }));
   var posts = db.posts.filter(function (p) { return ids.indexOf(p.authorId) >= 0; });
-  return '<h1 class="text-xl font-bold">Following</h1>' + (posts.length ? cards(posts) :
+  return '<h1 class="font-serif font-semibold text-3xl mb-4">Following</h1>' + (posts.length ? cards(posts) :
     '<p class="text-forest-600">Nothing yet. <a href="#explore" data-go="explore" class="underline">Explore</a> to find growers to follow, or <a href="#new" data-go="new" class="underline">share your first post</a>.</p>');
 }
 function vExplore() {
   var counts = {}; db.posts.forEach(function (p) { p.tags.forEach(function (t) { counts[t] = (counts[t] || 0) + 1; }); });
   var tags = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).slice(0, 12);
-  return '<h1 class="text-xl font-bold">Explore</h1><div class="flex flex-wrap gap-2">' +
-    tags.map(function (t) { return '<a href="#" data-go="tag" data-arg="' + esc(t) + '" class="text-sm bg-forest-100 text-forest-700 rounded-full px-3 py-1">#' + esc(t) + "</a>"; }).join("") + "</div>" +
+  return '<h1 class="font-serif font-semibold text-3xl mb-4">Explore</h1><div class="flex flex-wrap gap-2 mb-5">' +
+    tags.map(function (t) { return '<a href="#" data-go="tag" data-arg="' + esc(t) + '" class="text-sm bg-forest-100 text-forest-700 rounded-full px-3.5 py-1 hover:bg-forest-200">#' + esc(t) + "</a>"; }).join("") + "</div>" +
     (db.posts.length ? cards(db.posts.slice()) : '<p class="text-forest-600">No posts yet. Be the first!</p>');
 }
 function vTag() {
   var t = String(view.arg).toLowerCase(), posts = db.posts.filter(function (p) { return p.tags.indexOf(t) >= 0; });
-  return '<h1 class="text-xl font-bold text-terracotta-600">#' + esc(t) + "</h1>" + (posts.length ? cards(posts) : '<p class="text-forest-600">No posts with this tag yet.</p>');
+  return '<h1 class="font-serif font-semibold text-3xl text-terracotta-600 mb-4">#' + esc(t) + "</h1>" + (posts.length ? cards(posts) : '<p class="text-forest-600">No posts with this tag yet.</p>');
 }
 function vPost() {
   var p = db.posts.find(function (x) { return x.id === view.arg; });
   if (!p) return '<p class="text-forest-600">That post is gone. <a href="#home" data-go="home" class="underline">Back home</a></p>';
   var u = me(), cs = db.comments.filter(function (c) { return c.postId === p.id; }).sort(function (a, b) { return a.createdAt - b.createdAt; });
-  return postCard(p, !!u) +
+  return '<div class="space-y-4"><button data-go="home" class="text-forest-700" aria-label="Back">' + IC.back + "</button>" + postCard(p, !!u) +
     (u && u.id === p.authorId ? '<div><button data-act="delpost" data-arg="' + p.id + '" class="text-sm text-terracotta-600 underline">Delete post</button></div>' : "") +
-    '<h2 class="font-semibold">Comments (' + cs.length + ')</h2><ul class="space-y-3">' + cs.map(function (c) {
+    '<h2 class="font-serif font-semibold text-xl">Comments (' + cs.length + ')</h2><ul class="space-y-3">' + cs.map(function (c) {
       var a = userById(c.authorId) || { displayName: "?", username: "?", avatar: null };
-      return '<li class="flex gap-3">' + avatar(a, 32) + '<div class="bg-white border border-cream-200 rounded-lg px-3 py-2 flex-1 break-words"><a href="#" data-go="profile" data-arg="' + esc(a.username) + '" class="text-sm font-semibold hover:underline">' + esc(a.displayName) + '</a><p class="whitespace-pre-wrap">' + esc(c.body) + "</p></div></li>"; }).join("") + "</ul>" +
-    (u ? '<form data-form="comment" data-arg="' + p.id + '" class="flex gap-2"><input name="body" required maxlength="1000" placeholder="Add a comment" class="' + inputCls + '"><button class="' + btnCls + '">Send</button></form>'
-       : '<p class="text-sm"><a href="#login" data-go="login" class="underline">Log in</a> to comment.</p>');
+      return '<li class="flex gap-3">' + avatar(a, 32) + '<div class="bg-cream-50 border border-cream-200 rounded-xl px-3 py-2 flex-1 break-words"><a href="#" data-go="profile" data-arg="' + esc(a.username) + '" class="text-sm font-semibold hover:underline">' + esc(a.displayName) + '</a><p class="whitespace-pre-wrap">' + esc(c.body) + "</p></div></li>"; }).join("") + "</ul>" +
+    (u ? '<form data-form="comment" data-arg="' + p.id + '" class="flex gap-2"><input name="body" required maxlength="1000" placeholder="Add a comment" class="field"><button class="bg-forest-700 text-white px-5 rounded-xl font-semibold">Send</button></form>'
+       : '<p class="text-sm"><a href="#login" data-go="login" class="underline">Log in</a> to comment.</p>') + "</div>";
 }
 function vNew() {
   if (!me()) return vLogin();
-  return '<form data-form="post" class="space-y-3"><h1 class="text-xl font-bold">New post</h1>' + errMsg() +
-    '<textarea name="body" required rows="5" maxlength="2000" placeholder="What are you growing or preserving? Use #tags in the text." class="' + inputCls + '"></textarea>' +
-    '<input name="tags" placeholder="More tags, e.g. tomatoes, fermentation" class="' + inputCls + '">' +
-    '<input name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="text-sm"><div><button class="' + btnCls + '">Post</button></div></form>';
+  return '<form id="postForm" data-form="post" class="max-w-md mx-auto space-y-4">' +
+    '<div class="grid grid-cols-3 items-center"><button type="button" data-go="home" class="justify-self-start text-lg">Cancel</button><h1 class="font-serif font-semibold text-2xl text-center">Create Post</h1><button class="justify-self-end bg-forest-700 text-white px-5 py-2 rounded-xl font-semibold hover:bg-forest-600">Post</button></div>' + errMsg() +
+    '<textarea name="body" required rows="8" maxlength="2000" placeholder="Share your harvest, methods, questions or what you\'ve been growing…" class="field text-lg" style="padding:1rem 1.1rem"></textarea>' +
+    '<label id="drop" class="block cursor-pointer border-2 border-dashed border-forest-200 bg-forest-50/60 rounded-2xl text-center py-8 px-4 text-forest-600 hover:bg-forest-50"><input id="photoInput" name="image" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="sr-only">' +
+    '<div id="dropInner" class="flex flex-col items-center gap-1">' + IC.camleaf + '<span class="font-serif font-semibold text-xl text-forest-600 mt-1">Add Photos</span><span class="text-[15px]">Show your harvest, setup or process.</span></div></label>' +
+    '<div><label for="tagsIn" class="block text-xs font-semibold tracking-wider text-forest-700 mb-1.5">TAGS (CROPS OR METHODS)</label><div class="fieldwrap"><input id="tagsIn" name="tags" placeholder="e.g. #tomatoes #fermentation">' + IC.tag + "</div></div></form>";
 }
 function vLogin() {
-  return '<form data-form="login" class="space-y-3 max-w-sm mx-auto"><h1 class="text-2xl font-bold">Welcome back</h1>' + errMsg() +
-    '<input name="username" placeholder="Username" required class="' + inputCls + '" autocapitalize="none"><input name="password" type="password" placeholder="Password" required class="' + inputCls + '"><button class="' + btnCls + '">Log in</button>' +
-    '<p class="text-sm">New here? <a href="#signup" data-go="signup" class="text-terracotta-600 underline">Create an account</a></p>' +
-    '<p class="text-sm text-forest-600">Preview demo account: demo / password123</p></form>';
+  return '<form data-form="login" class="max-w-sm mx-auto space-y-4"><div class="text-center space-y-3 pb-2"><span class="inline-flex items-center justify-center bg-forest-700 text-white font-serif font-bold rounded-full" style="width:64px;height:64px;font-size:40px;line-height:1">F</span><div class="font-serif font-semibold text-3xl">Foodsmith</div></div>' +
+    '<h1 class="font-serif font-semibold text-3xl text-center">Welcome back</h1>' + errMsg() +
+    '<div class="bg-cream-50 border border-cream-200 rounded-2xl p-4 space-y-4"><div><label class="block font-semibold text-forest-600 mb-1.5">Username</label><div class="fieldwrap">' + IC.user + '<input name="username" placeholder="your_username" required autocapitalize="none"></div></div>' +
+    '<div><label class="block font-semibold text-forest-600 mb-1.5">Password</label><div class="fieldwrap">' + IC.lock + '<input name="password" type="password" placeholder="Password" required></div></div></div>' +
+    '<button class="bigbtn text-lg">Log in</button><p class="text-center text-sm">New here? <a href="#signup" data-go="signup" class="text-terracotta-600 underline">Create an account</a></p>' +
+    '<p class="text-center text-sm text-forest-600">Preview demo account: demo / password123</p></form>';
 }
 function vSignup() {
-  return '<form data-form="signup" class="space-y-3 max-w-sm mx-auto"><h1 class="text-2xl font-bold">Join Foodsmith</h1>' + errMsg() +
-    '<input name="displayName" placeholder="Display name" class="' + inputCls + '"><input name="username" placeholder="Username" required class="' + inputCls + '" autocapitalize="none">' +
-    '<input name="password" type="password" placeholder="Password (8+ characters)" required minlength="8" class="' + inputCls + '"><button class="' + btnCls + '">Create account</button>' +
-    '<p class="text-sm">Already a member? <a href="#login" data-go="login" class="text-terracotta-600 underline">Log in</a></p></form>';
+  return '<form data-form="signup" class="max-w-sm mx-auto space-y-4"><div class="text-center space-y-3"><span class="inline-flex items-center justify-center bg-forest-700 text-white font-serif font-bold rounded-full" style="width:64px;height:64px;font-size:40px;line-height:1">F</span><div class="font-serif font-semibold text-3xl">Foodsmith</div>' + divider + "</div>" +
+    '<h1 class="font-serif font-semibold text-3xl text-center pt-1">Create your account</h1>' + errMsg() +
+    '<div class="bg-cream-50 border border-cream-200 rounded-2xl p-4 space-y-4">' +
+    '<div><label class="block font-semibold text-forest-600 mb-1.5">Display name</label><div class="fieldwrap">' + IC.user + '<input name="displayName" placeholder="Your name"></div></div>' +
+    '<div><label class="block font-semibold text-forest-600 mb-1.5">Username</label><div class="fieldwrap">' + IC.person + '<input name="username" placeholder="your_username" required autocapitalize="none"></div></div>' +
+    '<div><label class="block font-semibold text-forest-600 mb-1.5">Password</label><div class="fieldwrap">' + IC.lock + '<input id="pw" name="password" type="password" placeholder="Create a password" required minlength="8"><button type="button" data-act="showpw" aria-label="Show password">' + IC.eye + '</button></div><p class="text-xs text-forest-600 mt-1.5">Must be at least 8 characters</p></div></div>' +
+    '<button class="bigbtn text-lg">Create account</button><p class="flex items-center justify-center gap-2 text-sm text-forest-600">' + IC.lock.replace("ico", 'ico" style="width:1.1rem;height:1.1rem') + "We'll never share your information</p>" +
+    '<p class="text-center text-sm">Already a member? <a href="#login" data-go="login" class="text-terracotta-600 underline">Log in</a></p></form>';
 }
 function vProfile() {
   var viewer = me(), pr = userByName(String(view.arg || "").toLowerCase());
   if (!pr) return '<p class="text-forest-600">No such grower.</p>';
   var isMe = !!viewer && viewer.id === pr.id;
   var isFollowing = !!viewer && !isMe && db.follows.some(function (f) { return f.a === viewer.id && f.b === pr.id; });
-  var mine = db.posts.filter(function (p) { return p.authorId === pr.id; });
+  var mine = db.posts.filter(function (p) { return p.authorId === pr.id; }).sort(function (a, b) { return b.createdAt - a.createdAt; });
   var fers = db.follows.filter(function (f) { return f.b === pr.id; }).length, fing = db.follows.filter(function (f) { return f.a === pr.id; }).length;
-  return '<section class="bg-white rounded-xl border border-cream-200 p-4 flex gap-4 items-start">' + avatar(pr, 72) +
-    '<div class="flex-1 min-w-0"><h1 class="text-xl font-bold">' + esc(pr.displayName) + '</h1><p class="text-sm text-forest-600">@' + esc(pr.username) + "</p>" +
-    (pr.bio ? '<p class="mt-2 whitespace-pre-wrap break-words">' + esc(pr.bio) + "</p>" : "") +
-    '<p class="mt-2 text-sm">' + mine.length + " posts · " + fers + " followers · " + fing + " following</p></div>" +
-    (viewer && !isMe ? '<button data-act="follow" data-arg="' + pr.id + '" class="' + (isFollowing ? btnAltCls : btnCls) + '">' + (isFollowing ? "Unfollow" : "Follow") + "</button>" : "") + "</section>" +
-    (isMe ? '<details class="bg-white rounded-xl border border-cream-200 p-4"' + (view.error ? " open" : "") + '><summary class="cursor-pointer font-medium">Edit profile</summary><form data-form="profile" class="mt-3 space-y-3">' + errMsg() +
-      '<input name="displayName" value="' + esc(pr.displayName) + '" placeholder="Display name" class="' + inputCls + '"><textarea name="bio" rows="3" maxlength="300" placeholder="Bio" class="' + inputCls + '">' + esc(pr.bio) + "</textarea>" +
-      '<input name="avatar" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="text-sm"><div><button class="' + btnCls + '">Save</button></div></form></details>' : "") +
-    cards(mine);
+  var big = pr.avatar ? '<img src="' + esc(pr.avatar) + '" alt="" class="rounded-full object-cover bg-forest-100" style="width:150px;height:150px">' :
+    '<span class="rounded-full bg-forest-100 text-white flex items-center justify-center" style="width:150px;height:150px"><svg viewBox="0 0 64 64" style="width:84px;height:84px" fill="none" stroke="#fdfbf6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 56V30"/><path d="M32 34c0-9 6-15 16-15 0 10-6 16-16 15z"/><path d="M32 42c0-8-5-12-14-12 0 8 5 13 14 12z"/><path d="M32 28c0-7-4-12-11-12 0 7 4 12 11 12z"/></svg></span>';
+  var editBtn = isMe ? '<button data-act="editprofile" class="absolute right-0 top-0 inline-flex items-center gap-1.5 border border-terracotta-500 text-terracotta-600 rounded-full px-4 py-2 text-sm font-medium hover:bg-white">' + IC.pencil.replace("ico", 'ico" style="width:1.1rem;height:1.1rem') + "Edit profile</button>" : "";
+  var follow = viewer && !isMe ? '<button data-act="follow" data-arg="' + pr.id + '" class="absolute right-0 top-0 rounded-full px-5 py-2 text-sm font-semibold ' + (isFollowing ? "border border-forest-700 text-forest-700 hover:bg-forest-50" : "bg-forest-700 text-white hover:bg-forest-600") + '">' + (isFollowing ? "Unfollow" : "Follow") + "</button>" : "";
+  var chips = (pr.location ? '<span class="inline-flex items-center gap-2 bg-forest-100 text-forest-700 rounded-xl px-4 py-2">' + IC.pin + esc(pr.location) + "</span>" : "") +
+    (pr.growing ? '<span class="inline-flex items-center gap-2 bg-forest-100 text-forest-700 rounded-xl px-4 py-2 text-left">' + IC.sprout + "Currently growing " + esc(pr.growing) + "</span>" : "");
+  var edit = isMe && view.edit ? '<form data-form="profile" class="bg-cream-50 border border-cream-200 rounded-2xl p-4 space-y-3 mb-6">' + errMsg() +
+    '<input name="displayName" value="' + esc(pr.displayName) + '" placeholder="Display name" class="field"><textarea name="bio" rows="3" maxlength="300" placeholder="Bio" class="field">' + esc(pr.bio) + "</textarea>" +
+    '<input name="location" value="' + esc(pr.location || "") + '" maxlength="60" placeholder="Where you grow (optional)" class="field"><input name="growing" value="' + esc(pr.growing || "") + '" maxlength="80" placeholder="Currently growing, e.g. tomatoes, garlic" class="field">' +
+    '<label class="block text-sm text-forest-600">Photo <input name="avatar" type="file" accept="image/jpeg,image/png,image/webp,image/gif" class="block mt-1 text-sm"></label>' +
+    '<div class="flex gap-2"><button class="bg-forest-700 text-white px-5 py-2 rounded-xl font-semibold">Save</button><button type="button" data-go="profile" data-arg="' + esc(pr.username) + '" class="px-4 py-2 text-forest-600">Cancel</button></div></form>' : "";
+  return '<div class="max-w-lg mx-auto"><div class="relative flex justify-center pt-1 pb-4">' + (viewer && viewer.id !== pr.id || !viewer ? '<button data-go="home" class="absolute left-0 top-0 text-forest-700" aria-label="Back">' + IC.back + "</button>" : "") + editBtn + follow + '<div class="pt-10">' + big + "</div></div>" +
+    '<div class="text-center space-y-3"><h1 class="font-serif font-semibold text-4xl leading-tight break-words">' + esc(pr.displayName) + '</h1><p class="text-sm text-forest-600">@' + esc(pr.username) + "</p>" +
+    (pr.bio ? '<p class="text-lg text-forest-600 leading-relaxed whitespace-pre-wrap break-words">' + esc(pr.bio) + "</p>" : "") +
+    (chips ? '<div class="flex flex-col items-start gap-2.5 pt-1 text-[17px]">' + chips + "</div>" : "") +
+    '<p class="text-sm text-forest-600 pt-1">' + mine.length + " posts · " + fers + " followers · " + fing + " following</p></div>" +
+    '<div class="mt-6">' + edit + '<div class="flex items-baseline justify-between mb-3"><h2 class="font-serif font-semibold text-2xl">Recent posts</h2>' + (mine.length > 3 ? '<button data-act="viewall" class="text-terracotta-600 inline-flex items-center gap-1">View all ' + IC.chev.replace("ico", 'ico" style="width:1.1rem;height:1.1rem') + "</button>" : "") + "</div>" +
+    '<div class="space-y-3">' + (mine.length ? mine.slice(0, view.all ? 50 : 3).map(function (p) { return postRow(p, isMe); }).join("") : '<p class="text-forest-600">No posts yet.</p>') + "</div></div></div>";
 }
 function render() {
   var map = { home: vHome, explore: vExplore, tag: vTag, post: vPost, new: vNew, login: vLogin, signup: vSignup, profile: vProfile };
   $("app").innerHTML = (map[view.name] || vHome)() +
-    '<p class="pt-6 text-xs text-forest-600 text-center">Preview: saved only in this browser, no database yet. <button data-act="reset" class="underline">Reset demo data</button></p>';
-  chrome();
+    '<p class="pt-10 text-xs text-forest-600 text-center">Preview: saved only in this browser, no database yet. <button data-act="reset" class="underline">Reset demo data</button></p>';
+  chrome(); bindPhoto();
+}
+function bindPhoto() {
+  var inp = $("photoInput"); if (!inp) return;
+  inp.addEventListener("change", function () {
+    var f = inp.files && inp.files[0]; if (!f) return;
+    resizeImage(f, 900).then(function (url) { $("dropInner").innerHTML = '<img src="' + url + '" alt="" class="rounded-xl max-h-56 object-cover mx-auto"><span class="text-sm mt-2">Tap to change photo</span>'; })
+      .catch(function (e) { inp.value = ""; toast(e.message); });
+  });
 }
 
 /* ---------- actions ---------- */
@@ -228,19 +329,26 @@ function act(name, arg) {
   var u = me();
   if (name === "reset") { db = seed(); saveDB(); toast("Demo data reset."); return go("home"); }
   if (name === "logout") { db.session = null; saveDB(); return go("login"); }
+  if (name === "showpw") { var i = $("pw"); if (i) i.type = i.type === "password" ? "text" : "password"; return; }
+  if (name === "viewall") { view.all = !view.all; return keepScroll(); }
   if (!u) return go("login");
+  if (name === "editprofile") { view.edit = true; return keepScroll(); }
   if (name === "like") {
-    var i = db.likes.findIndex(function (l) { return l.userId === u.id && l.postId === arg; });
-    if (i >= 0) db.likes.splice(i, 1); else if (db.posts.some(function (p) { return p.id === arg; })) db.likes.push({ userId: u.id, postId: arg });
+    var k = db.likes.findIndex(function (l) { return l.userId === u.id && l.postId === arg; });
+    if (k >= 0) db.likes.splice(k, 1); else if (db.posts.some(function (p) { return p.id === arg; })) db.likes.push({ userId: u.id, postId: arg });
     saveDB(); keepScroll();
   } else if (name === "follow") {
     var j = db.follows.findIndex(function (f) { return f.a === u.id && f.b === arg; });
     if (j >= 0) db.follows.splice(j, 1); else if (arg !== u.id && userById(arg)) db.follows.push({ a: u.id, b: arg });
     saveDB(); keepScroll();
   } else if (name === "delpost") {
-    db.posts = db.posts.filter(function (p) { return !(p.id === arg && p.authorId === u.id); });
+    var own = db.posts.some(function (p) { return p.id === arg && p.authorId === u.id; });
+    if (!own) return;
+    if (!window.__confirmDel || window.__confirmDel !== arg) { window.__confirmDel = arg; return toast("Tap delete again to remove this post."); }
+    window.__confirmDel = null;
+    db.posts = db.posts.filter(function (p) { return p.id !== arg; });
     db.comments = db.comments.filter(function (c) { return c.postId !== arg; }); db.likes = db.likes.filter(function (l) { return l.postId !== arg; });
-    saveDB(); go("home");
+    saveDB(); toast("Post deleted."); go("profile", u.username);
   }
 }
 document.addEventListener("click", function (e) {
@@ -257,7 +365,7 @@ document.addEventListener("submit", function (e) {
     if (!/^[a-z0-9_]{3,20}$/.test(un)) return go("signup", null, "Username: 3-20 letters, numbers or underscores.");
     if (pw.length < 8) return go("signup", null, "Password must be at least 8 characters.");
     if (userByName(un)) return go("signup", null, "That username is taken.");
-    var nu = { id: uid(), username: un, pw: pw, displayName: (s("displayName") || un).slice(0, 50), bio: "", avatar: null };
+    var nu = { id: uid(), username: un, pw: pw, displayName: (s("displayName") || un).slice(0, 50), bio: "", location: "", growing: "", avatar: null };
     db.users.push(nu); db.session = nu.id; saveDB(); return go("home");
   }
   if (kind === "login") {
@@ -272,20 +380,21 @@ document.addEventListener("submit", function (e) {
     return;
   }
   var file = fd.get(kind === "post" ? "image" : "avatar"), has = file && typeof file !== "string" && file.size > 0;
-  (has ? resizeImage(file, kind === "post" ? 900 : 256) : Promise.resolve(null)).then(function (img) {
+  (has ? resizeImage(file, kind === "post" ? 900 : 300) : Promise.resolve(null)).then(function (img) {
     if (kind === "post") {
       var text = s("body").slice(0, 2000); if (!text) return go("new", null, "Write something first.");
       var post = { id: uid(), authorId: u.id, body: text, image: img, tags: extractTags(text, s("tags")), createdAt: Date.now() };
       db.posts.push(post); saveDB(); go("post", post.id);
     } else {
-      u.displayName = s("displayName").slice(0, 50) || u.username; u.bio = s("bio").slice(0, 300); if (img) u.avatar = img;
-      saveDB(); go("profile", u.username);
+      u.displayName = s("displayName").slice(0, 50) || u.username; u.bio = s("bio").slice(0, 300);
+      u.location = s("location").slice(0, 60); u.growing = s("growing").slice(0, 80); if (img) u.avatar = img;
+      saveDB(); toast("Profile saved."); go("profile", u.username);
     }
-  }).catch(function (err) { go(kind === "post" ? "new" : "profile", kind === "post" ? null : u.username, err.message); });
+  }).catch(function (err) { go(kind === "post" ? "new" : "profile", kind === "post" ? null : u.username, err.message, kind === "profile"); });
 });
 
 var start = location.hash.slice(1);
-view = { name: TOP[start] ? start : "home", arg: null, error: "" };
+view = { name: TOP[start] ? start : "home", arg: null, error: "", edit: false };
 render();
 </script>
 </body>
