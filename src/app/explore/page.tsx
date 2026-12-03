@@ -14,7 +14,11 @@ export default async function Explore() {
   ]);
   return (
     <>
-      <h1 className="font-serif font-semibold text-3xl">Explore</h1>
+      <div>
+        <h1 className="font-serif font-semibold text-3xl">Explore</h1>
+        <p className="text-forest-600 mt-1">See what growers are harvesting, preserving and sharing.</p>
+      </div>
+      {tags.length > 0 && <p className="text-xs font-semibold tracking-wider text-forest-700 pt-1">POPULAR TAGS</p>}
       <div className="flex flex-wrap gap-2">
         {tags.map((t) => (
           <Link key={t.id} href={`/tag/${t.name}`} className="text-sm bg-forest-100 text-forest-700 rounded-full px-3.5 py-1 hover:bg-forest-200">#{t.name}</Link>
