@@ -1,0 +1,3 @@
+-- AlterTable
+ALTER TABLE "User" ADD COLUMN "growing" TEXT NOT NULL DEFAULT '';
+ALTER TABLE "User" ADD COLUMN "location" TEXT NOT NULL DEFAULT '';

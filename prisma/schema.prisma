@@ -13,6 +13,8 @@ model User {
   passwordHash String
   displayName  String
   bio          String    @default("")
+  location     String    @default("")
+  growing      String    @default("")
   avatar       String?
   createdAt    DateTime  @default(now())
   posts        Post[]

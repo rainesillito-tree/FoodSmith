@@ -14,10 +14,10 @@ export default async function Explore() {
   ]);
   return (
     <>
-      <h1 className="text-xl font-bold">Explore</h1>
+      <h1 className="font-serif font-semibold text-3xl">Explore</h1>
       <div className="flex flex-wrap gap-2">
         {tags.map((t) => (
-          <Link key={t.id} href={`/tag/${t.name}`} className="text-sm bg-forest-100 text-forest-700 rounded-full px-3 py-1">#{t.name}</Link>
+          <Link key={t.id} href={`/tag/${t.name}`} className="text-sm bg-forest-100 text-forest-700 rounded-full px-3.5 py-1 hover:bg-forest-200">#{t.name}</Link>
         ))}
       </div>
       {posts.length === 0 && <p className="text-forest-600">No posts yet. Be the first!</p>}

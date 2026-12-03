@@ -10,7 +10,7 @@ export default async function TagPage({ params }: { params: Promise<{ tag: strin
   const posts = await listPosts({ tags: { some: { name: tag } } }, user?.id);
   return (
     <>
-      <h1 className="text-xl font-bold text-terracotta-600">#{tag}</h1>
+      <h1 className="font-serif font-semibold text-3xl text-terracotta-600">#{tag}</h1>
       {posts.length === 0 && <p className="text-forest-600">No posts with this tag yet.</p>}
       {posts.map((p) => <PostCard key={p.id} post={p} signedIn={!!user} />)}
     </>

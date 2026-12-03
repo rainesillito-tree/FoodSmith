@@ -108,6 +108,8 @@ export async function updateProfile(fd: FormData) {
     data: {
       displayName: str(fd, "displayName").slice(0, 50) || user.username,
       bio: str(fd, "bio").slice(0, 300),
+      location: str(fd, "location").slice(0, 60),
+      growing: str(fd, "growing").slice(0, 80),
       ...(avatar ? { avatar } : {}),
     },
   });
